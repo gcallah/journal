@@ -157,6 +157,9 @@ class TextUpdate(Resource):
     @api.response(HTTPStatus.NOT_ACCEPTABLE.value, 'Not acceptable')
     @api.expect(UPDATE_TEXT_FLDS)
     def put(self, title):
+        """
+        Update a journal text page.
+        """
         text = request.json.get(TEXT)
         if not text:
             raise wz.NotAcceptable('You must pass text to update.')
@@ -179,6 +182,9 @@ class TextDelete(Resource):
     @api.response(HTTPStatus.NOT_ACCEPTABLE.value, 'Not acceptable')
     @api.expect(api.model('Placeholder', {}))
     def delete(self, title):
+        """
+        Delete a journal text page.
+        """
         editor, auth_key = _get_user_info(request)
         if not sm.is_permitted(PROTOCOL_NM, sm.DELETE, user_id=editor,
                                auth_key=auth_key):
@@ -271,6 +277,9 @@ class ManuCreate(Resource):
     @api.response(HTTPStatus.NOT_ACCEPTABLE.value, 'Not acceptable')
     @api.expect(MANU_CREATE_FLDS)
     def put(self):
+        """
+        Create a new journal manuscript.
+        """
         try:
             jdata = request.json
             ret = mqry.add(jdata)
@@ -295,6 +304,9 @@ class ManuAddFile(Resource):
     @api.response(HTTPStatus.NOT_ACCEPTABLE.value, 'Not acceptable')
     @api.expect(file_parser)
     def put(self, manu_id):
+        """
+        Attach an uploaded file to a manuscript.
+        """
         try:
             files = request.files
             mqry.add_file(manu_id, files.to_dict())
@@ -322,6 +334,9 @@ class ManuReceiveAction(Resource):
     @api.response(HTTPStatus.NOT_ACCEPTABLE.value, 'Not acceptable')
     @api.expect(RECEIVE_ACTION_FLDS)
     def put(self, manu_id):
+        """
+        Apply a workflow action to a manuscript; returns its new state.
+        """
         action = request.json.get(ACTION)
         if not action:
             raise wz.NotAcceptable('You must pass an action.')
@@ -353,6 +368,9 @@ class ManuDelete(Resource):
     @api.response(HTTPStatus.NOT_ACCEPTABLE.value, 'Not acceptable')
     @api.expect(api.model('Placeholder', {}))
     def put(self,  manu_id):
+        """
+        Delete a manuscript.
+        """
         user_id, auth_key = _get_user_info(request)
         if not sm.is_permitted(PROTOCOL_NM, sm.UPDATE, user_id=user_id,
                                auth_key=auth_key):
@@ -445,6 +463,9 @@ class ManuFetchFile(Resource):
     @api.response(HTTPStatus.OK.value, 'Success')
     @api.response(HTTPStatus.NOT_FOUND.value, 'Data not found')
     def get(self, manu_id):
+        """
+        Return the file originally submitted for a manuscript.
+        """
         filepath = mqry.get_original_submission_filename(manu_id)
         if len(filepath) < 1:
             return ''
@@ -533,6 +554,9 @@ class PeopleAddForm(Resource):
     Form to add a new person to the journal database.
     """
     def get(self):
+        """
+        Get the form for adding a person to the journal.
+        """
         return {PEOPLE_CREATE_FORM: pfrm.get_add_form()}
 
 
@@ -575,6 +599,9 @@ class PeopleDelete(Resource):
     @api.response(HTTPStatus.NOT_ACCEPTABLE.value, 'Not acceptable')
     @api.expect(api.model('Placeholder', {}))
     def delete(self, person_id):
+        """
+        Delete a person.
+        """
         user_id, auth_key = _get_user_info(request)
         if not sm.is_permitted(PROTOCOL_NM, sm.DELETE, user_id=user_id,
                                auth_key=auth_key):
@@ -614,6 +641,9 @@ class PeopleUpdate(Resource):
     @api.response(HTTPStatus.NOT_ACCEPTABLE.value, 'Not acceptable')
     @api.expect(PEOPLE_CREATE_FLDS)
     def put(self, person_id):
+        """
+        Update a person.
+        """
         user_id, auth_key = _get_user_info(request)
         if not sm.is_permitted(PROTOCOL_NM, sm.UPDATE, user_id=user_id,
                                auth_key=auth_key):
