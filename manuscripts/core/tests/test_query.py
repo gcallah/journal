@@ -109,7 +109,7 @@ def test_get_referees(temp_manu):
     assert qry.TEST_REFEREE in qry.get_referees(temp_manu)
 
 
-def test_get_referees():
+def test_get_referees_bad_id():
     with pytest.raises(Exception):
         qry.get_referees('fake')
 
