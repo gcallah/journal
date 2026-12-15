@@ -656,10 +656,10 @@ def is_valid_action(manu_id, person_id, action):
     Checks whether the given user is able to perform the provided action for
     a given manuscript, based on their roles.
     """
-    user_role = get_users_role_for_manu(person_id, manu_id)
-    state = get_state(manu_id)
-    valid_roles = STATE_TABLE.get(state).get(action).get(ROLES)
-    return user_role in valid_roles
+    action_opts = STATE_TABLE.get(get_state(manu_id), {}).get(action)
+    if not action_opts:
+        return False
+    return get_users_role_for_manu(person_id, manu_id) in action_opts[ROLES]
 
 
 def receive_action(manu_id, action, email: str = None, **kwargs):
@@ -672,6 +672,8 @@ def receive_action(manu_id, action, email: str = None, **kwargs):
         raise ValueError(f'Invalid action: {action}')
     if email:
         person_id = pqry.fetch_id_by_email(email)
+        if not person_id:
+            raise ValueError(f'No one with email {email}')
         if not is_valid_action(manu_id, person_id, action):
             raise ValueError(f'{email} is not allowed to perform {action}'
                              f' on {manu_id}')
