@@ -19,6 +19,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      # Let each back end's run finish even if the other fails.
+      fail-fast: false
       matrix:
         # SQLite is the default; MongoDB stays supported.
         database: [sqlite, MongoDB]
@@ -34,6 +36,10 @@ jobs:
       - name: Install MongoDB
         if: matrix.database == 'MongoDB'
         uses: supercharge/mongodb-github-action@1.8.0
+
+      # Uploaded manuscripts are converted to text with pandoc.
+      - name: Install pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
 
       - name: Install necessary packages.
         run: make dev_env
