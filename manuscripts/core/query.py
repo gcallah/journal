@@ -361,7 +361,7 @@ def fetch_by_state(state: str) -> list:
 def get_referees(manu_id: str) -> list:
     if not exists(manu_id):
         raise ValueError(f'No such manuscript id: {manu_id}')
-    return fetch_by_key(manu_id).get(REFEREES, {})
+    return fetch_by_key(manu_id).get(REFEREES) or {}
 
 
 def get_original_submission_filename(manu_id):
@@ -480,7 +480,7 @@ ACTION = 'action'
 
 
 def update_history(manu_id: str, action: str, new_state: str, **kwargs):
-    history = fetch_by_key(manu_id).get(HISTORY, {})
+    history = fetch_by_key(manu_id).get(HISTORY) or {}
     history_dict = {}
     history_dict[NEW_STATE] = new_state
     history_dict[ACTION] = action
