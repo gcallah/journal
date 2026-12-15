@@ -430,7 +430,10 @@ class ManuStateFetch(Resource):
         """
         Returns journal manuscripts with a given state.
         """
-        return mqry.fetch_by_state(state_code)
+        try:
+            return mqry.fetch_by_state(state_code)
+        except ValueError as e:
+            raise wz.NotFound(f'{str(e)}')
 
 
 JOURNAL_MANU_COLUMNS_READ = "map"
