@@ -533,7 +533,7 @@ class PeopleRead(Resource):
         user_id = args.get(pflds.USER_ID)
         people = {}
         if user_id:
-            people = pqry.fetch_by_id(user_id)
+            people = pqry.fetch_by_key(user_id)
             return {PEOPLE: people}
         if name:
             name = unquote(args.get(pflds.NAME))
