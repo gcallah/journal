@@ -1,0 +1,165 @@
+/* Every colour, font and width for the site is defined here. */
+:root {
+    --paper: #fbf8f1;
+    --paper-deep: #f2ece0;
+    --ink: #22252b;
+    --ink-soft: #5b5f68;
+    --accent: #7a1f2b;
+    --accent-soft: #ead9d4;
+    --rule: #d9d1c2;
+    --code-bg: #efe8da;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+        serif;
+    --sans: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono: "SF Mono", Menlo, Consolas, monospace;
+    --text-width: 46rem;
+    --page-width: 64rem;
+    --figure-width: 50%;
+    --card-min-width: 10.5rem;
+    --gap: 1.5rem;
+    --radius: 4px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.075rem/1.6 var(--serif);
+}
+
+header.masthead {
+    border-bottom: 3px double var(--accent);
+    padding: calc(var(--gap) * 2) var(--gap) var(--gap);
+    text-align: center;
+}
+
+.masthead h1 {
+    margin: 0;
+    font-size: 3rem;
+    letter-spacing: 0.04em;
+    font-variant: small-caps;
+    color: var(--accent);
+}
+
+.masthead .tagline {
+    margin: 0.25rem 0 0.75rem;
+    font-style: italic;
+    color: var(--ink-soft);
+}
+
+.byline { font-family: var(--sans); font-size: 0.9rem; }
+
+nav {
+    position: sticky;
+    top: 0;
+    background: var(--paper-deep);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 0.5rem var(--gap);
+    z-index: 1;
+}
+
+nav a { margin: 0 0.6rem; }
+
+main {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 var(--gap) calc(var(--gap) * 2);
+}
+
+main > section > p, main > section > ul, main > section > ol,
+main > section > pre, main > section > h3 {
+    max-width: var(--text-width);
+}
+
+h2 {
+    margin-top: calc(var(--gap) * 2);
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--accent);
+    font-variant: small-caps;
+    letter-spacing: 0.03em;
+}
+
+h3 { margin-bottom: 0.25rem; }
+
+a { color: var(--accent); }
+
+code, pre { font-family: var(--mono); font-size: 0.85em; }
+
+code {
+    background: var(--code-bg);
+    padding: 0.05em 0.3em;
+    border-radius: var(--radius);
+}
+
+pre {
+    background: var(--code-bg);
+    padding: var(--gap);
+    border-radius: var(--radius);
+    overflow-x: auto;
+}
+
+pre code { background: none; padding: 0; }
+
+.cards {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(var(--card-min-width), 1fr));
+    gap: var(--gap);
+}
+
+.card {
+    background: var(--paper-deep);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 0 var(--gap) var(--gap);
+}
+
+.card h3 { font-family: var(--sans); font-size: 1rem; }
+
+figure { margin: var(--gap) 0; }
+
+figure img { width: var(--figure-width); display: block; }
+
+figcaption {
+    width: var(--figure-width);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--gap) 0;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+}
+
+th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid var(--rule);
+}
+
+td code { white-space: nowrap; }
+
+th {
+    background: var(--accent-soft);
+    font-weight: 600;
+}
+
+footer {
+    border-top: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    text-align: center;
+    padding: var(--gap);
+}

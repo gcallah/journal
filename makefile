@@ -23,3 +23,10 @@ prod: all_tests github
 dev_env:
 	pip3 install --upgrade pip
 	pip3 install -r requirements-dev.txt
+
+# Rebuild the GitHub Pages site in docs/ from its template and the code.
+SITE_PYTHON ?= .venv/bin/python
+
+site:
+	$(SITE_PYTHON) bin/build_site.py
+	$(SITE_PYTHON) -m pytest -q bin/tests

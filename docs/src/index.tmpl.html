@@ -1,0 +1,204 @@
+<!doctype html>
+<!-- Source for docs/index.html. Edit this, then run `make site`.
+     Double-brace placeholders are filled from the code by
+     bin/build_site.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>journal: shared back end for academic journals</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <h1>journal</h1>
+  <p class="tagline">Shared back-end support for running an academic
+    journal</p>
+  <p class="byline">By <a href="https://gcallah.github.io/">Gene
+    Callahan</a> and contributors &middot;
+    <a href="https://github.com/gcallah/journal">Source on GitHub</a></p>
+</header>
+
+<nav>
+  <a href="#overview">Overview</a>
+  <a href="#using">Building a journal</a>
+  <a href="#workflow">Workflow</a>
+  <a href="#people">People &amp; roles</a>
+  <a href="#data">Data</a>
+  <a href="#api">API</a>
+  <a href="#develop">Development</a>
+</nav>
+
+<main>
+
+<section id="overview">
+<h2>Overview</h2>
+<p>This package holds everything a journal's web back end needs that is
+  <em>not</em> specific to one journal: tracking manuscripts from
+  submission to publication, the people who edit, write and referee for
+  the journal, and the editable text of its pages. Each journal gets its
+  own small repository that mounts this package's API and supplies its
+  own name, data and front end.</p>
+<p>It is a set of Python modules and a
+  <a href="https://flask-restx.readthedocs.io/">Flask-RESTX</a>
+  namespace, built on
+  <a href="https://github.com/AthenaKouKou/BackEndCore">BackEndCore</a>
+  for data storage (MongoDB), forms, users, security and email.</p>
+
+<div class="cards">
+  <div class="card">
+    <h3>Manuscripts</h3>
+    <p>Submission as text or an uploaded file, a role-checked editorial
+      workflow, referee assignment, a full history of every action, and
+      email notices to editors and referees.</p>
+  </div>
+  <div class="card">
+    <h3>Referee reports</h3>
+    <p>Fields for a referee's verdict (accept, accept with revisions or
+      reject) and report.</p>
+  </div>
+  <div class="card">
+    <h3>People &amp; masthead</h3>
+    <p>A directory of everyone involved with the journal, their roles,
+      and a ready-made masthead of its editors and advisers.</p>
+  </div>
+  <div class="card">
+    <h3>Journal text</h3>
+    <p>Editor-maintained pages (about, submission guidelines and the
+      like), written in Markdown and stored per journal.</p>
+  </div>
+  <div class="card">
+    <h3>REST API</h3>
+    <p>One <code>Journal</code> namespace exposing all of the above,
+      with field and form descriptions a front end can render
+      directly.</p>
+  </div>
+</div>
+</section>
+
+<section id="using">
+<h2>Building a journal on it</h2>
+<h3>1. Pick a journal code</h3>
+<p>Every journal is identified by a short code in the
+  <code>JOURNAL_CODE</code> environment variable. The package prefixes
+  its MongoDB collections (in the <code>journalDB</code> database) with
+  that code, so one database can serve many journals: a journal with code
+  <code>XYZ</code> keeps its data in <code>XYZ_manuscripts</code>,
+  <code>XYZ_people</code> and <code>XYZ_texts</code>.</p>
+
+<h3>2. Mount the API</h3>
+<p>Put this repository on the journal repo's <code>PYTHONPATH</code>
+  (for example as a git submodule), install its
+  <code>requirements.txt</code>, and add the namespace to the journal's
+  Flask-RESTX <code>Api</code>, alongside the BackEndCore namespaces it
+  needs:</p>
+<pre><code>from flask import Flask
+from flask_restx import Api
+
+from journal_api.journal import api as journal
+from backendcore.api.user_data import api as user_data
+from backendcore.api.text import api as text
+from backendcore.api.sec_manager import api as sec_manager
+
+app = Flask(__name__)
+api = Api(app)
+for ns in (journal, user_data, text, sec_manager):
+    api.add_namespace(ns)
+</code></pre>
+
+<h3>3. Set the environment</h3>
+<ul>
+  <li><code>JOURNAL_CODE</code>: the journal's code, as above.</li>
+  <li><code>LOCAL_MONGO=1</code>: use a local MongoDB instead of the
+    hosted one.</li>
+  <li><code>PROJ_DIR</code>: the project directory. Uploaded manuscripts
+    are kept under <code>$PROJ_DIR/journal_submissions</code>.</li>
+</ul>
+<p>Accepted upload types: {{upload_types}}. Uploads other than plain
+  text are converted to Markdown with pandoc and stored as the
+  manuscript's text; the editor is then emailed, with the original file
+  attached.</p>
+</section>
+
+<section id="workflow">
+<h2>Manuscript workflow</h2>
+<p>A manuscript moves through a fixed set of states. In each state, only
+  certain people may take certain actions: the package works out a user's
+  role for that manuscript (editor, author or referee) and refuses
+  actions that role may not take. Every action is recorded, with a
+  timestamp, in the manuscript's history.</p>
+<figure>
+  <img src="Manuscript_FSM.jpg"
+    alt="State diagram of the manuscript workflow, from Submitted through
+    Referee Review, revisions and editing to Published, with Rejected and
+    Withdrawn as other end states.">
+  <figcaption>The manuscript workflow. Arrow colours show who acts:
+    editor, author or referee.</figcaption>
+</figure>
+<p>The tables below are generated from the package's state table, so
+  they are the authoritative list. States appear in the order a
+  manuscript usually passes through them. No action can be taken on a
+  manuscript in these final states:
+  {{terminal_states}}.</p>
+<h3>Actions by state</h3>
+{{workflow_table}}
+<h3>Actions available in every other state</h3>
+{{common_actions_table}}
+</section>
+
+<section id="people">
+<h2>People &amp; roles</h2>
+<p>Each person record carries a list of role codes. Assigning someone as
+  a referee gives them the referee role automatically; roles marked
+  below appear on the journal's masthead.</p>
+{{roles_table}}
+</section>
+
+<section id="data">
+<h2>Data</h2>
+<p>Field descriptions are served by the API so a front end can build its
+  displays and forms from them.</p>
+<h3>Manuscripts</h3>
+{{manuscript_fields}}
+<h3>Referee reports</h3>
+{{report_fields}}
+<h3>People</h3>
+{{people_fields}}
+<h3>Journal text</h3>
+{{text_fields}}
+</section>
+
+<section id="api">
+<h2>API</h2>
+<p>All endpoints live in the <code>Journal</code> namespace. Anyone may
+  submit a manuscript; editing text and people, deleting manuscripts and
+  taking workflow actions require a user permitted by BackEndCore's
+  security manager. Run the development server (below) and open its root
+  URL for interactive Swagger documentation.</p>
+{{endpoints_table}}
+</section>
+
+<section id="develop">
+<h2>Development</h2>
+<ul>
+  <li><code>make dev_env</code> installs the requirements;
+    <code>make all_tests</code> lints and tests every module (tests
+    expect a local MongoDB).</li>
+  <li><code>bin/paradev_run.sh</code> starts a development server with
+    the journal API mounted, on a free port per workspace.</li>
+  <li><code>make site</code> rebuilds this page from
+    <code>docs/src/index.tmpl.html</code> and the code.</li>
+</ul>
+</section>
+
+</main>
+
+<footer>
+  journal &middot; by <a href="https://gcallah.github.io/">Gene
+  Callahan</a> and contributors &middot; generated from the source by
+  <code>bin/build_site.py</code>
+</footer>
+
+</body>
+</html>
