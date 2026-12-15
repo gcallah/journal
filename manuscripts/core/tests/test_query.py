@@ -15,22 +15,6 @@ from people.query import get_email
 import people.query as pqry
 
 
-class FakeFileObj():
-    def __init__(self, good_file=True):
-        if good_file:
-            self.filename = FILE_VAL
-        else:
-            self.filename = BAD_FILE_VAL
-
-    def save(self, filename):
-        pass
-
-
-FILE_VAL = 'some_file.docx'
-BAD_FILE_VAL = 'some_file.AVeryBadFileExtension'
-FILE_DICT = {qry.MANU_FILE: FakeFileObj(good_file=True)}
-NO_FILE_DICT = {}
-BAD_FILE_DICT = {qry.MANU_FILE: FakeFileObj(good_file=False)}
 QUERY_PATH = 'manuscripts.core.query'
 
 
@@ -52,28 +36,6 @@ def temp_manu():
     ret = add_test_manuscript()
     yield ret
     qry.delete(ret)
-
-
-@pytest.mark.skip('Waiting to complete new file submission procedure.')
-@patch(f'{QUERY_PATH}.convert_file',
-       return_value='Text submitted',
-       autospec=True)
-def test_handle_file_entry(mock_convert):
-    pass
-    new_manu_data = qry.add_file(MANU_DICT, FILE_DICT)
-    assert new_manu_data[qry.TEXT]
-    assert isinstance(new_manu_data[qry.TEXT], str)
-    # assert something about the file being on disk somewhere...
-
-
-@pytest.mark.skip('Waiting to complete new file submission procedure.')
-def test_handle_file_entry_invalid_file():
-    with pytest.raises(ValueError):
-        qry.handle_file_entry(MANU_DICT, BAD_FILE_DICT)
-
-
-def test_add_new_authors():
-    pass
 
 
 def test_add():
