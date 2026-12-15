@@ -468,7 +468,10 @@ class ManuFetchFile(Resource):
         """
         Return the file originally submitted for a manuscript.
         """
-        filepath = mqry.get_original_submission_filename(manu_id)
+        try:
+            filepath = mqry.get_original_submission_filename(manu_id)
+        except ValueError as e:
+            raise wz.NotFound(f'{str(e)}')
         if len(filepath) < 1:
             return ''
         response = make_response(send_file(filepath, as_attachment=True))
