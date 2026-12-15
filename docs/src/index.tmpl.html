@@ -43,8 +43,10 @@
 <p>It is a set of Python modules and a
   <a href="https://flask-restx.readthedocs.io/">Flask-RESTX</a>
   namespace, built on
-  <a href="https://github.com/AthenaKouKou/BackEndCore">BackEndCore</a>
-  for data storage (MongoDB), forms, users, security and email.</p>
+  <a href="https://github.com/gcallah/BackEndCore">BackEndCore</a>
+  for data storage, forms, users, security and email. A journal's data
+  lives in a single SQLite file, so a new journal needs no database
+  server.</p>
 
 <div class="cards">
   <div class="card">
@@ -82,10 +84,10 @@
 <h3>1. Pick a journal code</h3>
 <p>Every journal is identified by a short code in the
   <code>JOURNAL_CODE</code> environment variable. The package prefixes
-  its MongoDB collections (in the <code>journalDB</code> database) with
-  that code, so one database can serve many journals: a journal with code
-  <code>XYZ</code> keeps its data in <code>XYZ_manuscripts</code>,
-  <code>XYZ_people</code> and <code>XYZ_texts</code>.</p>
+  its tables with that code, so one database can even serve several
+  journals: a journal with code <code>XYZ</code> keeps its data in
+  <code>XYZ_manuscripts</code>, <code>XYZ_people</code> and
+  <code>XYZ_texts</code>.</p>
 
 <h3>2. Mount the API</h3>
 <p>Put this repository on the journal repo's <code>PYTHONPATH</code>
@@ -110,8 +112,9 @@ for ns in (journal, user_data, text, sec_manager):
 <h3>3. Set the environment</h3>
 <ul>
   <li><code>JOURNAL_CODE</code>: the journal's code, as above.</li>
-  <li><code>LOCAL_MONGO=1</code>: use a local MongoDB instead of the
-    hosted one.</li>
+  <li><code>DATABASE=sqlite</code> and <code>SQLITE_LOC</code>: store
+    data in the SQLite file <code>sql.db</code> in the folder
+    <code>SQLITE_LOC</code>, which is created if need be.</li>
   <li><code>PROJ_DIR</code>: the project directory. Uploaded manuscripts
     are kept under <code>$PROJ_DIR/journal_submissions</code>.</li>
 </ul>
@@ -183,8 +186,10 @@ for ns in (journal, user_data, text, sec_manager):
 <h2>Development</h2>
 <ul>
   <li><code>make dev_env</code> installs the requirements;
-    <code>make all_tests</code> lints and tests every module (tests
-    expect a local MongoDB).</li>
+    <code>make all_tests</code> lints and tests every module, using a
+    throwaway SQLite database in <code>data/</code>.</li>
+  <li>Data lives in <code>data/sql.db</code> during development; new
+    workspaces copy the main checkout's <code>data/</code> folder.</li>
   <li><code>bin/paradev_run.sh</code> starts a development server with
     the journal API mounted, on a free port per workspace.</li>
   <li><code>make site</code> rebuilds this page from
