@@ -86,3 +86,29 @@ def test_add_file_without_file_saves_text(upload_dir,
 def test_add_file_wrong_key(upload_dir, temp_manu):  # noqa: F811
     with pytest.raises(ValueError):
         qry.add_file(temp_manu, {'not_the_file': upload('paper.txt')})
+
+
+NO_EDITORS = patch('people.query.fetch_all_or_some', return_value={})
+
+
+def test_editor_email(temp_manu, temp_person):  # noqa: F811
+    assert '@' in qry.get_editor_email(temp_manu)
+
+
+def test_no_editor_email(temp_manu):  # noqa: F811
+    with NO_EDITORS:
+        assert qry.get_editor_email(temp_manu) is None
+
+
+def test_notify_editor_no_editor(temp_manu):  # noqa: F811
+    """With no editor there is no one to email, so nothing is sent."""
+    with NO_EDITORS, patch(SEND_MAIL) as send_mail:
+        assert qry.notify_editor(temp_manu) == qry.NO_EDITOR
+    assert not send_mail.called
+
+
+def test_add_file_no_editor(upload_dir, temp_manu):  # noqa: F811
+    """An upload still succeeds when there's no editor to tell."""
+    with NO_EDITORS, patch(SEND_MAIL):
+        qry.add_file(temp_manu, {qry.MANU_FILE: upload('paper.txt')})
+    assert WORDS in qry.get_text(temp_manu)

@@ -168,13 +168,19 @@ def get_authors(manu_id):
     return fetch_by_id(manu_id).get(AUTHORS, None)
 
 
+NO_EDITOR = 'No editor to notify.'
+
+
 def get_editor_email(manu_id):
     """
     In the future we may have multiple editors in a journal, and individual
-    submissions may have different editors. For now, we use all the editors
+    submissions may have different editors. For now, we use the first
+    editor. Returns None if the journal has no editor yet.
     """
     editors = pqry.fetch_all_or_some(role=ED)
-    return pqry.get_email(list(editors.keys())[0])
+    if not editors:
+        return None
+    return pqry.get_email(next(iter(editors)))
 
 
 def exists(code):
@@ -425,6 +431,8 @@ def notify_editor(manu_id: str):
     if not exists(manu_id):
         raise ValueError(f'Invalid manuscript id: {manu_id}')
     email = get_editor_email(manu_id)
+    if not email:
+        return NO_EDITOR
     email_content = f'Hello {email}, a new manuscript has been submitted.'
     file = get_original_submission_filename(manu_id)
     if os.path.isfile(file):
