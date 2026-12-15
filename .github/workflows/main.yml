@@ -1,10 +1,8 @@
-# This is a workflow to test and deploy our demo app.
+# Lint and test the journal package on each storage back end.
 
 name: Test journal.
 
-# Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the main branch
   push:
     branches: [ main ]
   pull_request:
@@ -13,39 +11,32 @@ on:
   workflow_dispatch:
 
 env:
+  PYTHONPATH: ${{ github.workspace }}
+  JOURNAL_CODE: SFA
   LOCAL_MONGO: 1
-  PYTHONPATH: /home/runner/work/journal/journal/
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
   build:
-    # The type of runner that the job will run on
-    # We REALLY don't want to switch envs by changing code!
     runs-on: ubuntu-latest
-    environment: ga-deploy
+    strategy:
+      matrix:
+        # SQLite is the default; MongoDB stays supported.
+        database: [sqlite, MongoDB]
+    env:
+      DATABASE: ${{ matrix.database }}
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v3
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-          # cache: 'pip'
 
       - name: Install MongoDB
+        if: matrix.database == 'MongoDB'
         uses: supercharge/mongodb-github-action@1.8.0
 
-      # Set up ssh so that GH Actions VMs can install the private Core repo
-      - name: webfactory/ssh-agent
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.BACKENDCORE_KEY }}
-
       - name: Install necessary packages.
-        run:
-          make dev_env
+        run: make dev_env
 
       - name: Run Python tests.
         run: make all_tests
