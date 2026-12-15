@@ -4,8 +4,13 @@ export HEROKU_APP = kou-kou-api
 export PYLINT = flake8
 export PYLINTFLAGS = --exclude=__main__.py
 
-# make sure we test against local DB:
-export LOCAL_MONGO=1
+# Storage: a SQLite file by default. For MongoDB, run with
+# DATABASE=MongoDB (LOCAL_MONGO=1 points it at a local server).
+# Tests use their own test_ database either way.
+JOURNAL_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+export DATABASE ?= sqlite
+export SQLITE_LOC ?= $(JOURNAL_ROOT)/data
+export LOCAL_MONGO ?= 1
 
 PYTHONFILES = $(shell ls *.py)
 PYTESTFLAGS = -vv --verbose --cov-branch --cov-report term-missing --tb=short -W ignore::FutureWarning

@@ -16,10 +16,15 @@ PORTS_PY=bin/paradev_ports.py
 DEV_APP=.paradev/dev_app.py
 DEV_HOST=127.0.0.1
 DEFAULT_JOURNAL_CODE=SFA
+# Storage: a SQLite file per workspace unless DATABASE says otherwise
+# (DATABASE=MongoDB, with LOCAL_MONGO=1 for a local server).
+DEFAULT_DATABASE=sqlite
+DATA_DIR=data
 # Interpreters to try, nearest to CI's 3.10 first (pins predate 3.14).
 PYTHONS="python3.12 python3.11 python3.10 python3"
 # Untracked files to copy from the main checkout into a new workspace.
-UNTRACKED_FILES=".env .env.local .env.development .flaskenv"
+# (The data folder brings the main checkout's SQLite database along.)
+UNTRACKED_FILES=".env .env.local .env.development .flaskenv $DATA_DIR"
 
 # Print this workspace's reserved port, reserving one if needed.
 workspace_port() {

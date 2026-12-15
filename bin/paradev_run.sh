@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Paradev run command: start the journal API dev server on this
-# workspace's port. LOCAL_MONGO=1 uses a local MongoDB; JOURNAL_CODE
-# picks the journal's collections. Either can be set in .env.
+# workspace's port, storing data in data/ (SQLite) unless DATABASE is
+# set; JOURNAL_CODE picks the journal's tables. Either can go in .env.
 set -euo pipefail
 . "$(dirname "$0")/paradev_common.sh"
 
@@ -20,6 +20,8 @@ if ! port_is_free "$PORT"; then
 fi
 
 export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$REPO_ROOT"
+export DATABASE="${DATABASE:-$DEFAULT_DATABASE}"
+export SQLITE_LOC="${SQLITE_LOC:-$REPO_ROOT/$DATA_DIR}"
 export LOCAL_MONGO="${LOCAL_MONGO:-}"
 export JOURNAL_CODE="${JOURNAL_CODE:-$DEFAULT_JOURNAL_CODE}"
 export FLASK_ENV=development PROJ_DIR="$REPO_ROOT" DEBUG=1

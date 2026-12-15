@@ -38,8 +38,8 @@ copy_untracked() {
     local f
     [ -n "$ROOT" ] && [ "$ROOT" != "$REPO_ROOT" ] || return 0
     for f in $UNTRACKED_FILES; do
-        if [ -f "$ROOT/$f" ] && [ ! -e "$f" ]; then
-            cp "$ROOT/$f" "$f"
+        if [ -e "$ROOT/$f" ] && [ ! -e "$f" ]; then
+            cp -R "$ROOT/$f" "$f"
             echo "Copied $f from $ROOT"
         fi
     done
