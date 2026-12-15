@@ -23,7 +23,7 @@ TEST_STATE = SUBMITTED
 STATE_MAP = {
     AUTHOR_REVIEW: 'Awaiting author review',
     AUTHOR_REVISIONS: 'Author revising',
-    COPY_EDITING: 'The copy editing',
+    COPY_EDITING: 'Copy editing',
     EDITOR_REVIEW: 'Awaiting editor review',
     FORMATTING: 'Undergoing formatting',
     PUBLISHED: 'Published',
