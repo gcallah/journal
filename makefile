@@ -6,7 +6,7 @@ github:
 
 new_core:
 	pip uninstall backendcore
-	pip install git+ssh://git@github.com/AthenaKouKou/BackEndCore.git
+	pip install git+ssh://git@github.com/gcallah/BackEndCore.git
 
 local_core:
 	pip uninstall backendcore
