@@ -505,13 +505,12 @@ def update_state(manu_id, state, referee: str = None):
     return ret
 
 
-def editor_move(state, **kwargs):
+def editor_move(manu_id, **kwargs):
     """
-    Forcefully moves the current state to any other state.
-    Currently just returns the state passed in, but we may do other things with
-    it
+    Forcefully moves the manuscript to any other state: the one passed
+    as `state`. (receive_action() checks that it is a valid state.)
     """
-    return state
+    return kwargs.get(STATE)
 
 
 FUNC = 'function'

@@ -72,3 +72,16 @@ def test_fetch_manuscripts_for_editor(temp_manu,  # noqa: F811
     manus = qry.fetch_manuscripts(pqry.TEST_EMAIL)
     assert temp_manu in manus
     assert manus[temp_manu][qry.ACTIONS]
+
+
+def test_editor_move(temp_manu):  # noqa: F811
+    """An editor can move a manuscript straight to any state."""
+    new_state = qry.receive_action(temp_manu, mst.EDITOR_MOVE,
+                                   **{qry.STATE: mst.COPY_EDITING})
+    assert new_state == mst.COPY_EDITING
+    assert qry.get_state(temp_manu) == mst.COPY_EDITING
+
+
+def test_editor_move_needs_state(temp_manu):  # noqa: F811
+    with pytest.raises(ValueError):
+        qry.receive_action(temp_manu, mst.EDITOR_MOVE)
