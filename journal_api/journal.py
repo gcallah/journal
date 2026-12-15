@@ -26,7 +26,6 @@ from backendcore.api.constants import (
     FILE,
     FILETYPE,
     FORM,
-    JOURNAL,
     MESSAGE,
     READ,
     RETRIEVE,
@@ -39,7 +38,9 @@ from backendcore.users.query import fetch_id_by_auth_key
 
 
 from journal_common.constants import (
+    JOURNAL,
     MASTHEAD,
+    PROTOCOL_NM,
 )
 import manuscripts.core.fields as mflds
 import manuscripts.core.add_form as mafrm
@@ -77,8 +78,6 @@ MANU_ID = 'manuscript id'
 STATE = 'state'
 ACTION = 'action'
 DASHCOLUMNS = 'dashcolumns'
-
-PROTOCOL_NM = sm.fetch_journal_protocol_name()
 
 
 def _get_user_info(request):
