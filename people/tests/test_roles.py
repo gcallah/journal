@@ -27,3 +27,9 @@ def test_is_not_valid():
 
 def test_get_choices():
     assert isinstance(rls.get_choices(), dict)
+
+
+def test_managing_and_deputy_editors_on_masthead():
+    roles = rls.get_masthead_roles()
+    assert rls.ME in roles and rls.DE in roles
+    assert roles.index(rls.ED) < roles.index(rls.ME) < roles.index(rls.DE)
