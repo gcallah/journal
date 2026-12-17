@@ -140,6 +140,21 @@ def test_add_role(temp_person):
     assert qry.has_role(qry.fetch_by_key(temp_person), NEW_ROLE)
 
 
+def test_remove_role(temp_person):
+    qry.add_role(qry.fetch_by_key(temp_person), rls.AU)
+    qry.remove_role(qry.fetch_by_key(temp_person), rls.AU)
+    assert not qry.has_role(qry.fetch_by_key(temp_person), rls.AU)
+    # Removing a role they don't hold changes nothing.
+    before = qry.fetch_by_key(temp_person)[qry.ROLES]
+    qry.remove_role(qry.fetch_by_key(temp_person), rls.AU)
+    assert qry.fetch_by_key(temp_person)[qry.ROLES] == before
+
+
+def test_remove_role_needs_id():
+    with pytest.raises(ValueError):
+        qry.remove_role({qry.NAME: 'No id'}, rls.AU)
+
+
 def test_add_bad_role(temp_person):
     with pytest.raises(ValueError):
         qry.add_role(qry.fetch_by_key(temp_person), 'Bad role!')

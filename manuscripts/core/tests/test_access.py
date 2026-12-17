@@ -9,7 +9,12 @@ EDITOR = {'_id': 'ed1', 'email': 'ed@x.org', 'roles': ['ED']}
 AUTHOR = {'_id': 'au1', 'email': 'au@x.org', 'roles': ['AU']}
 REFEREE = {'_id': 're1', 'email': 're@x.org', 'roles': ['RE']}
 STRANGER = {'_id': 'st1', 'email': 'st@x.org', 'roles': ['AU']}
-PEOPLE = {p['email']: p for p in (EDITOR, AUTHOR, REFEREE, STRANGER)}
+MANAGING = {'_id': 'me1', 'email': 'me@x.org', 'roles': ['ME']}
+DEPUTY = {'_id': 'de1', 'email': 'de@x.org', 'roles': ['DE']}
+JUNIOR = {'_id': 'je1', 'email': 'je@x.org', 'roles': ['JE']}
+BOTH = {'_id': 'b1', 'email': 'both@x.org', 'roles': ['AU', 'RE']}
+PEOPLE = {p['email']: p for p in (EDITOR, AUTHOR, REFEREE, STRANGER,
+                                  MANAGING, DEPUTY, JUNIOR, BOTH)}
 MANUS = {
     'm1': {'authors': [{'name': 'A', 'email': 'AU@x.org '}],
            'referees': {'re1': {}}, 'timeUpdated': '2026-01-02'},
@@ -30,6 +35,16 @@ def patched(fn):
 
 def test_editor_sees_all():
     assert all(acc.can_see(EDITOR, m) for m in MANUS.values())
+
+
+def test_managing_and_deputy_editors_see_all():
+    for person in (MANAGING, DEPUTY):
+        assert all(acc.can_see(person, m) for m in MANUS.values())
+
+
+def test_other_masthead_roles_do_not_see_all():
+    assert not acc.sees_all(JUNIOR)
+    assert not acc.can_see(JUNIOR, MANUS['m2'])
 
 
 def test_author_sees_own_only():
@@ -74,6 +89,22 @@ def test_visible_to_author_and_referee(*_mocks):
     ref = acc.visible_manuscripts('re@x.org')
     assert [i for i, _ in ref[acc.AS_REFEREE]] == ['m1']
     assert ref[acc.AS_AUTHOR] == []
+
+
+@patched
+def test_visible_to_managing_editor(*_mocks):
+    assert acc.ALL in acc.visible_manuscripts('me@x.org')
+
+
+@patched
+def test_author_who_also_referees_gets_both_lists(*_mocks):
+    MANUS['m2']['referees'] = {'b1': {}}
+    try:
+        vis = acc.visible_manuscripts('both@x.org')
+        assert [i for i, _ in vis[acc.AS_AUTHOR]] == []
+        assert [i for i, _ in vis[acc.AS_REFEREE]] == ['m2']
+    finally:
+        MANUS['m2']['referees'] = {}
 
 
 @patched

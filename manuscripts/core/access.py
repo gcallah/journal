@@ -2,8 +2,9 @@
 Which manuscripts a person may see.
 
 A person is identified by email, which links their login to their record
-in the people store. An Editor may see every manuscript; anyone else may
-see the manuscripts they wrote (their email is among the authors') and
+in the people store. Editors, Managing Editors and Deputy Editors
+(SEES_ALL_ROLES) may see every manuscript; anyone else may see the
+manuscripts they wrote (their email is among the authors') and
 those they referee. Someone with no record sees nothing.
 
 (This is about seeing a manuscript; what someone may *do* to one is
@@ -14,10 +15,14 @@ from backendcore.common.constants import EMAIL
 import manuscripts.core.query as mqry
 from manuscripts.core.fields import AUTHORS, LAST_UPDATED, REFEREES
 import people.query as pqry
+from people.roles import DE, ED, ME
 
 ALL = 'all'
 AS_AUTHOR = 'author'
 AS_REFEREE = 'referee'
+
+# Roles whose holders may see every manuscript.
+SEES_ALL_ROLES = (ED, ME, DE)
 
 
 def _same_email(a, b):
@@ -38,10 +43,16 @@ def referees(person: dict, manu: dict) -> bool:
     return pqry.get_id(person) in (manu.get(REFEREES) or {})
 
 
+def sees_all(person: dict) -> bool:
+    """May this person see every manuscript?"""
+    return bool(person) and any(pqry.has_role(person, role)
+                                for role in SEES_ALL_ROLES)
+
+
 def can_see(person: dict, manu: dict) -> bool:
     if not person:
         return False
-    return pqry.is_editor(person) or wrote(person, manu) \
+    return sees_all(person) or wrote(person, manu) \
         or referees(person, manu)
 
 
@@ -59,14 +70,15 @@ def visible_manuscripts(email: str) -> dict:
     """
     The manuscripts the person with this email may see, newest first, as
     lists of (manuscript id, manuscript):
-    {ALL: [...]} for an Editor, else {AS_AUTHOR: [...], AS_REFEREE: [...]}.
+    {ALL: [...]} for anyone who sees_all(), else
+    {AS_AUTHOR: [...], AS_REFEREE: [...]}.
     Someone with no record gets {AS_AUTHOR: [], AS_REFEREE: []}.
     """
     person = _person(email)
     manus = sorted(mqry.fetch_dict().items(),
                    key=lambda item: item[1].get(LAST_UPDATED) or '',
                    reverse=True)
-    if person and pqry.is_editor(person):
+    if sees_all(person):
         return {ALL: manus}
     return {
         AS_AUTHOR: [(i, m) for i, m in manus if wrote(person, m)],

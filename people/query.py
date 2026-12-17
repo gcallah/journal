@@ -167,6 +167,22 @@ def add_role(person, role):
     return person
 
 
+def remove_role(person, role):
+    """
+    Take a role away from a person. Removing a role they don't hold is
+    a no-op.
+    """
+    if not person or not role:
+        raise ValueError(f'Failed to pass valid {person=} or {role=}.')
+    if OBJ_ID_NM not in person:
+        raise ValueError(f'Cannot update {person=} without an ID.')
+    if not has_role(person, role):
+        return person
+    person[ROLES] = [r for r in person[ROLES] if r != role]
+    update(person[OBJ_ID_NM], person)
+    return person
+
+
 def possibly_new_person_add_role(email: str, role: str, name: str = None):
     """
     """
