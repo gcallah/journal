@@ -12,11 +12,19 @@ it passed by are marked SKIPPED rather than DONE.
 Rejected and Withdrawn can happen from any state, so they are not
 columns: a paper that ends that way is shown at the last pipeline state
 it reached, with its outcome.
+
+A manuscript still in progress also ages: it is GREEN for its first
+green_days in its current state, YELLOW until yellow_days, and RED after
+that. The limits are journal settings (settings.query); they can also be
+passed in.
 """
+import datetime as dt
+
 import manuscripts.core.dashboard as dash
 import manuscripts.core.states as st
 from manuscripts.core.fields import HISTORY, LAST_UPDATED, STATE
 from manuscripts.core.query import NEW_STATE
+import settings.query as sqry
 
 PIPELINE = dash.get_choices_order() + [st.PUBLISHED]
 
@@ -37,6 +45,11 @@ DONE = 'done'          # it went through this state
 SKIPPED = 'skipped'    # it went past this state without entering it
 CURRENT = 'current'    # the furthest state it has reached
 AHEAD = 'ahead'        # not reached yet
+
+# How long a manuscript has sat in its current state.
+GREEN = 'green'
+YELLOW = 'yellow'
+RED = 'red'
 
 # States that end a manuscript's progress off the pipeline.
 OFF_PIPELINE = (st.REJECTED, st.WITHDRAWN)
@@ -90,7 +103,39 @@ def since(manu: dict, history: list = None):
     return entered or manu.get(LAST_UPDATED)
 
 
-def progress(manu: dict) -> dict:
+def _parse(when):
+    """A stored timestamp as a naive UTC datetime, or None."""
+    try:
+        stamp = dt.datetime.fromisoformat(str(when))
+    except ValueError:
+        return None
+    if stamp.tzinfo:
+        stamp = stamp.astimezone(dt.timezone.utc).replace(tzinfo=None)
+    return stamp
+
+
+def days_since(when, now: dt.datetime = None):
+    """Whole days from `when` to now (UTC), or None if `when` isn't a time."""
+    stamp = _parse(when) if when else None
+    if stamp is None:
+        return None
+    now = now or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    return max((now - stamp).days, 0)
+
+
+def aging(days, green_days: int, yellow_days: int):
+    """GREEN, YELLOW or RED for a manuscript `days` into a state."""
+    if days is None:
+        return None
+    if days < green_days:
+        return GREEN
+    if days < yellow_days:
+        return YELLOW
+    return RED
+
+
+def progress(manu: dict, now: dt.datetime = None, limits: tuple = None) \
+        -> dict:
     """
     How far along the manuscript is:
       cells: one status (DONE, SKIPPED, CURRENT, AHEAD) per pipeline
@@ -98,7 +143,11 @@ def progress(manu: dict) -> dict:
       reached: the pipeline state it has got to;
       outcome: REJECTED or WITHDRAWN if it left the pipeline, PUBLISHED if
         it finished, else None;
-      since: when it entered its current state.
+      since: when it entered its current state;
+      days: whole days since then (None if unknown);
+      aging: GREEN, YELLOW or RED for a paper still in progress, else None.
+    `limits` is (green days, yellow days); by default the journal's
+    settings. `now` is for testing.
     With no history we can't tell skipped columns from done ones, so every
     column before the one reached counts as done.
     """
@@ -117,9 +166,16 @@ def progress(manu: dict) -> dict:
             cells.append(AHEAD)
     state = manu.get(STATE)
     outcome = state if state in OFF_PIPELINE + (st.PUBLISHED,) else None
+    entered = since(manu, history)
+    days = days_since(entered, now)
+    level = None
+    if outcome is None:
+        level = aging(days, *(limits or sqry.aging_limits()))
     return {
         'cells': cells,
         'reached': furthest,
         'outcome': outcome,
-        'since': since(manu, history),
+        'since': entered,
+        'days': days,
+        'aging': level,
     }

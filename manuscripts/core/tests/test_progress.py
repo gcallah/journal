@@ -1,6 +1,8 @@
 """
 How far along the editorial process a manuscript has got.
 """
+from unittest.mock import patch
+
 import manuscripts.core.progress as prg
 import manuscripts.core.query as mqry
 import manuscripts.core.states as st
@@ -113,3 +115,52 @@ def test_junk_history_entries_ignored():
     m['history']['2026-01-05T00:00:00'] = {mqry.NEW_STATE: None}
     m['history']['2026-01-06T00:00:00'] = 'not a dict'
     assert prg.steps(m) == [('2026-01-01T00:00:00', st.SUBMITTED)]
+
+
+NOW = prg.dt.datetime(2026, 3, 1, 12, 0)
+LIMITS = (30, 60)
+
+
+def entered(days_ago):
+    """A paper that has sat in referee review for `days_ago` days."""
+    when = (NOW - prg.dt.timedelta(days=days_ago)).isoformat()
+    return {'state': st.REFEREE_REVIEW,
+            'history': {'2025-01-01T00:00:00': {mqry.NEW_STATE: st.SUBMITTED},
+                        when: {mqry.NEW_STATE: st.REFEREE_REVIEW}}}
+
+
+def test_aging_levels():
+    assert prg.aging(0, 30, 60) == prg.GREEN
+    assert prg.aging(29, 30, 60) == prg.GREEN
+    assert prg.aging(30, 30, 60) == prg.YELLOW
+    assert prg.aging(59, 30, 60) == prg.YELLOW
+    assert prg.aging(60, 30, 60) == prg.RED
+    assert prg.aging(None, 30, 60) is None
+
+
+def test_progress_ages_from_entering_the_state():
+    for days, level in ((3, prg.GREEN), (45, prg.YELLOW), (90, prg.RED)):
+        p = prg.progress(entered(days), now=NOW, limits=LIMITS)
+        assert (p['days'], p['aging']) == (days, level)
+
+
+def test_finished_papers_do_not_age():
+    p = prg.progress(manu(st.REJECTED, st.SUBMITTED, st.REJECTED),
+                     now=NOW, limits=LIMITS)
+    assert p['days'] > 30 and p['aging'] is None
+
+
+def test_unreadable_time_has_no_age():
+    p = prg.progress({'state': st.SUBMITTED, 'timeUpdated': 'whenever'},
+                     now=NOW, limits=LIMITS)
+    assert p['days'] is None and p['aging'] is None
+
+
+def test_timezone_aware_times():
+    assert prg.days_since('2026-02-27T12:00:00+00:00', NOW) == 2
+
+
+def test_aging_limits_default_to_settings():
+    with patch('settings.query.aging_limits', return_value=(1, 2)):
+        p = prg.progress(entered(1), now=NOW)
+    assert p['aging'] == prg.YELLOW

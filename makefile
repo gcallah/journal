@@ -17,6 +17,7 @@ all_tests:
 	cd manuscripts; make tests
 	cd people; make tests
 	cd text; make tests
+	cd settings; make tests
 
 prod: all_tests github
 

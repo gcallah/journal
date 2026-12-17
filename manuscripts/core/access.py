@@ -60,6 +60,11 @@ def _person(email):
     return pqry.fetch_by_email(email.strip().lower()) if email else None
 
 
+def may_see_all(email: str) -> bool:
+    """May the person with this email see every manuscript?"""
+    return sees_all(_person(email))
+
+
 def may_see(email: str, manu_id: str) -> bool:
     """May the person with this email see this manuscript?"""
     manu = mqry.fetch_by_key(manu_id)
