@@ -41,6 +41,10 @@ ROLE_MAP = {
 
 MASTHEAD_ROLES = [ED, ME, DE, EB, JE, SE, SP]
 
+# Roles that act as the journal's editors: they may see every manuscript
+# and take the editor's actions in the manuscript state machine.
+EDITORIAL_ROLES = (ED, ME, DE)
+
 VALID_ROLES = list(ROLE_MAP.keys())
 
 

@@ -15,14 +15,14 @@ from backendcore.common.constants import EMAIL
 import manuscripts.core.query as mqry
 from manuscripts.core.fields import AUTHORS, LAST_UPDATED, REFEREES
 import people.query as pqry
-from people.roles import DE, ED, ME
+from people.roles import EDITORIAL_ROLES
 
 ALL = 'all'
 AS_AUTHOR = 'author'
 AS_REFEREE = 'referee'
 
 # Roles whose holders may see every manuscript.
-SEES_ALL_ROLES = (ED, ME, DE)
+SEES_ALL_ROLES = EDITORIAL_ROLES
 
 
 def _same_email(a, b):

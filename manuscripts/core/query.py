@@ -25,6 +25,7 @@ import people.query as pqry
 from people.roles import (
     AU,
     ED,
+    EDITORIAL_ROLES,
     RE,
     ROLES,
 )
@@ -491,6 +492,29 @@ def remove_referee(manu_id, **kwargs):
         return REFEREE_REVIEW
 
 
+def submit_review(manu_id, **kwargs):
+    """
+    A referee submits their review: `referee` (their person id) must be
+    one of the manuscript's referees; `verdict` one of VERDICTS; `report`
+    their report. Stored on that referee's entry; the manuscript stays in
+    referee review.
+    """
+    ref_id = kwargs.get(REFEREE_ARG)
+    refs = get_referees(manu_id)
+    if ref_id not in refs:
+        raise ValueError(f'{ref_id} is not refereeing this manuscript.')
+    verdict = kwargs.get(REF_VERDICT)
+    if not is_valid_verdict(verdict):
+        raise ValueError(f'Invalid verdict {verdict!r}; valid verdicts are '
+                         f'{get_ref_verdicts()}.')
+    report = (kwargs.get(REF_REPORT) or '').strip()
+    if not report:
+        raise ValueError('A review needs a report.')
+    refs[ref_id] = {REF_VERDICT: verdict, REF_REPORT: report}
+    update_fld(manu_id, REFEREES, refs)
+    return REFEREE_REVIEW
+
+
 REFEREE_MODIFIED = 'referee_modified'
 NEW_STATE = 'new_state'
 ACTION = 'action'
@@ -602,7 +626,7 @@ STATE_TABLE = {
             ROLES: [ED],
         },
         SUBMIT_REVIEW: {
-            FUNC: lambda x, **kwargs: REFEREE_REVIEW,
+            FUNC: submit_review,
             ROLES: [RE],
         },
         **COMMON_ACTIONS,
@@ -644,11 +668,13 @@ def is_author_for(person_id, manu_id):
 
 def is_editor_for(person_id, manu_id):
     """
-    Takes person_id and manu_id and returns True if the user is an author for
-    the manuscript. For now we are assuming editors have universal access.
+    Takes person_id and manu_id and returns True if the person acts as an
+    editor for the manuscript: an Editor, Managing Editor or Deputy Editor
+    (EDITORIAL_ROLES). For now editors act on every manuscript.
     """
     person = pqry.fetch_by_key(person_id)
-    return pqry.is_editor(person)
+    return bool(person) and any(pqry.has_role(person, role)
+                                for role in EDITORIAL_ROLES)
 
 
 def get_users_role_for_manu(person_id, manu_id):
