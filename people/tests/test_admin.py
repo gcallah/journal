@@ -78,3 +78,39 @@ def test_who_may_add_people(roles, allowed):
     person = {'_id': 'p1', 'email': 'p@x.org', 'roles': roles}
     with patch('people.query.fetch_by_email', return_value=person):
         assert adm.may_add_people('p@x.org') is allowed
+
+
+PEOPLE = {
+    'a': {'_id': 'a', 'name': 'zed Zulu', 'email': 'z@x.org',
+          'roles': ['RE']},
+    'b': {'_id': 'b', 'name': 'Ada Obi', 'email': 'a@x.org',
+          'roles': ['DE', 'AU'], 'affiliation': 'Jos'},
+    'c': {'_id': 'c', 'name': 'Ben Musa', 'email': 'b@x.org'},
+}
+
+
+@patch('people.query.fetch_dict', return_value=PEOPLE)
+def test_directory(_fetch):
+    everyone = adm.directory()
+    assert [p['name'] for p in everyone] == ['Ada Obi', 'Ben Musa',
+                                            'zed Zulu']
+    assert everyone[0]['role_names'] == ['Deputy Editor', 'Author']
+    assert everyone[0]['affiliation'] == 'Jos'
+    assert everyone[1]['roles'] == [] and everyone[1]['affiliation'] == ''
+    assert [p['name'] for p in adm.directory('RE')] == ['zed Zulu']
+    with pytest.raises(ValueError):
+        adm.directory('ZZ')
+
+
+@patch('people.query.fetch_dict', return_value=PEOPLE)
+def test_role_counts(_fetch):
+    assert adm.role_counts() == {'RE': 1, 'DE': 1, 'AU': 1}
+
+
+def test_who_may_list_people():
+    person = {'_id': 'p1', 'email': 'p@x.org', 'roles': ['AU']}
+    with patch('people.query.fetch_by_email', return_value=person):
+        assert not adm.may_list_people('p@x.org')
+    person['roles'] = ['ME']
+    with patch('people.query.fetch_by_email', return_value=person):
+        assert adm.may_list_people('p@x.org')
