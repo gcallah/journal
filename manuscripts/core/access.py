@@ -67,6 +67,7 @@ def may_see_all(email: str) -> bool:
 
 def may_see(email: str, manu_id: str) -> bool:
     """May the person with this email see this manuscript?"""
+    mqry.refresh()
     manu = mqry.fetch_by_key(manu_id)
     return bool(manu) and can_see(_person(email), manu)
 
@@ -80,6 +81,7 @@ def visible_manuscripts(email: str) -> dict:
     Someone with no record gets {AS_AUTHOR: [], AS_REFEREE: []}.
     """
     person = _person(email)
+    mqry.refresh()      # submissions may have come in through other workers
     manus = sorted(mqry.fetch_dict().items(),
                    key=lambda item: item[1].get(LAST_UPDATED) or '',
                    reverse=True)

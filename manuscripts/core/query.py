@@ -106,6 +106,15 @@ def needs_manuscripts_cache(fn):
 
 
 @needs_manuscripts_cache
+def refresh():
+    """
+    Forget this process's cached manuscripts, so the next read sees what
+    other processes (e.g. other web workers taking submissions) added.
+    """
+    get_cache(COLLECT).clear_cache()
+
+
+@needs_manuscripts_cache
 def fetch_list():
     """
     Fetch all manuscripts: returns a list
