@@ -47,6 +47,15 @@ def is_valid(code):
 
 
 @needs_people_cache
+def refresh():
+    """
+    Forget this process's cached people, so the next read sees changes
+    other processes (e.g. other web workers) made.
+    """
+    get_cache(COLLECT).clear_cache()
+
+
+@needs_people_cache
 def fetch_list():
     """
     Fetch all people: returns a list
